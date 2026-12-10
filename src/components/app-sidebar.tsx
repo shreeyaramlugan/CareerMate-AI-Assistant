@@ -2,11 +2,12 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Sparkles } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
-  SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarFooter,
+  SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarFooter, useSidebar,
 } from "@/components/ui/sidebar";
 import { NAV } from "@/lib/nav";
 
 export function AppSidebar() {
+  const { setOpenMobile } = useSidebar();
   const path = useRouterState({ select: (r) => r.location.pathname });
   return (
     <Sidebar collapsible="icon">
@@ -29,7 +30,7 @@ export function AppSidebar() {
               {NAV.map((item) => (
                 <SidebarMenuItem key={item.url}>
                   <SidebarMenuButton className="h-auto min-h-11 py-2 [&>a]:min-w-0" asChild isActive={path === item.url} tooltip={item.title}>
-                    <Link to={item.url}>
+                    <Link to={item.url} onClick={() => setOpenMobile(false)}>
                       <item.icon />
                       <span className="whitespace-normal leading-snug">{item.title}</span>
                     </Link>
