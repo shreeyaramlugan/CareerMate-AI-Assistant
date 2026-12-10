@@ -37,7 +37,6 @@ export const Route = createFileRoute("/api/ai")({
               for await (const ev of stream) {
                 if (ev.type === "response.output_text.delta") controller.enqueue(enc.encode(ev.delta));
                 if (ev.type === "response.refusal.delta") controller.enqueue(enc.encode(ev.delta));
-                if (ev.type === "response.failed" || ev.type === "error") throw new Error("AI generation failed");
               }
             } catch (err) {
               console.error(err);

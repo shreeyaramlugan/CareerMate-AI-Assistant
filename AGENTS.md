@@ -33,3 +33,6 @@ use the editor.
 - AI calls go through the streaming server route src/routes/api/ai.ts (plain-text stream); structured per-tool system prompts live in src/lib/prompts.server.ts so they stay server-side.
 - Tool pages share src/components/tool-page.tsx (input form + editable Markdown output + disclaimer) for a consistent UX.
 - Sidebar navigation is defined once in src/lib/nav.ts and rendered in __root.tsx around <Outlet />.
+- Career preferences are shared through CareerProvider; signed-in profiles persist in owner-scoped career_profiles rows, while guest preferences last only for the visit, avoiding anonymous storage of personal information.
+- The career document page uses the shared ToolPage for both tabs; PDF export runs client-side with jsPDF so only user-provided and edited text enters the download.
+- Validate AI request tool IDs and career stages in the shared AI_REQUEST schema before applying server-only tool prompts; never infer user qualifications from job requirements.
