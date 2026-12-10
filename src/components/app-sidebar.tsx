@@ -16,7 +16,7 @@ export function AppSidebar() {
             <Sparkles className="size-4" />
           </div>
           <div className="min-w-0 group-data-[collapsible=icon]:hidden">
-            <p className="truncate text-sm font-semibold text-sidebar-accent-foreground">WorkPilot AI</p>
+            <p className="truncate text-sm font-semibold text-sidebar-accent-foreground">CareerMate AI – Your Personal Job Hunting Assistant</p>
             <p className="truncate text-xs">Productivity Assistant</p>
           </div>
         </div>
