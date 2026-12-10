@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Disclaimer } from "@/components/disclaimer";
+import { useCareer } from "@/components/career-provider";
+import { downloadPDF } from "@/lib/document-download";
 import { streamAI, type Tool } from "@/lib/ai-client";
 
 export function PageHeader({ icon, title, desc }: { icon: ReactNode; title: string; desc: string }) {
@@ -22,8 +24,9 @@ export function PageHeader({ icon, title, desc }: { icon: ReactNode; title: stri
 
 export function ToolPage(props: {
   tool: Tool; icon: ReactNode; title: string; desc: string;
-  form: ReactNode; buildPrompt: () => string | null; cta: string;
+  form: ReactNode; buildPrompt: () => string | null; cta: string; pdf?: boolean;
 }) {
+  const { profile, ready, record } = useCareer();
   const [output, setOutput] = useState("");
   const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -31,15 +34,18 @@ export function ToolPage(props: {
   async function run() {
     const prompt = props.buildPrompt();
     if (!prompt) { toast.error("Please fill in the required fields."); return; }
-    setLoading(true); setEditing(false); setOutput("");
+    setLoading(true); setEditing(false);
     try {
-      await streamAI(props.tool, [{ role: "user", content: prompt }], setOutput);
+      await streamAI(props.tool, [{ role: "user", content: prompt }], setOutput, profile);
+      record(props.title);
+      toast.success("Your draft is ready");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Something went wrong");
     } finally { setLoading(false); }
   }
 
-  function download() {
+  async function download() {
+    if (props.pdf) { await downloadPDF(output.split("## Skills to develop")[0] ?? output, `${props.tool}-careermate.pdf`); toast.success("PDF downloaded"); return; }
     const url = URL.createObjectURL(new Blob([output], { type: "text/markdown" }));
     const a = document.createElement("a"); a.href = url; a.download = `${props.tool}-output.md`; a.click();
     URL.revokeObjectURL(url);
@@ -47,32 +53,32 @@ export function ToolPage(props: {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-8">
-      <PageHeader icon={props.icon} title={props.title} desc={props.desc} />
+      <div className="flex flex-wrap items-center justify-between gap-3"><PageHeader icon={props.icon} title={props.title} desc={props.desc} /><span className="text-xs text-muted-foreground">{profile.stage}</span></div>
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader><CardTitle className="text-base">Input</CardTitle><CardDescription>Tell the assistant what you need.</CardDescription></CardHeader>
           <CardContent className="space-y-4">
             {props.form}
-            <Button onClick={run} disabled={loading} className="w-full bg-gradient-primary shadow-elegant">
+            <Button onClick={run} disabled={loading || !ready} className="w-full shadow-elegant">
               {loading ? <Loader2 className="animate-spin" /> : <Sparkles />} {loading ? "Generating…" : props.cta}
             </Button>
           </CardContent>
         </Card>
         <Card className="flex flex-col">
-          <CardHeader className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 space-y-0">
+          <CardHeader className="flex flex-wrap items-center justify-between gap-2 space-y-0">
             <div className="min-w-0"><CardTitle className="text-base">Output</CardTitle><CardDescription>{editing ? "Editing — changes are kept" : "Editable AI draft"}</CardDescription></div>
             <div className="flex gap-1">
-              <Button size="icon" variant="ghost" disabled={!output || loading} onClick={() => setEditing(!editing)} aria-label={editing ? "Preview" : "Edit"}>{editing ? <Eye /> : <Pencil />}</Button>
-              <Button size="icon" variant="ghost" disabled={!output} onClick={() => { void navigator.clipboard.writeText(output); toast.success("Copied"); }} aria-label="Copy"><Copy /></Button>
-              <Button size="icon" variant="ghost" disabled={!output || loading} onClick={download} aria-label="Download"><Download /></Button>
-              <Button size="icon" variant="ghost" disabled={!output || loading} onClick={run} aria-label="Regenerate"><RotateCcw /></Button>
+              <Button size="icon" variant="ghost" disabled={!output || loading} onClick={() => setEditing(!editing)} aria-label={editing ? "Preview" : "Edit"} title={editing ? "Preview" : "Edit"}>{editing ? <Eye /> : <Pencil />}</Button>
+              <Button size="icon" variant="ghost" disabled={!output} onClick={() => { void navigator.clipboard.writeText(output).then(() => toast.success("Copied")).catch(() => toast.error("Copy failed")); }} aria-label="Copy" title="Copy"><Copy /></Button>
+              <Button size="icon" variant="ghost" disabled={!output || loading} onClick={() => void download().catch(() => toast.error("Download failed"))} aria-label={props.pdf ? "Download PDF" : "Download"} title={props.pdf ? "Download PDF" : "Download"}><Download /></Button>
+              <Button size="icon" variant="ghost" disabled={!output || loading} onClick={run} aria-label="Regenerate" title="Regenerate"><RotateCcw /></Button>
             </div>
           </CardHeader>
           <CardContent className="flex-1">
             {editing ? (
               <Textarea value={output} onChange={(e) => setOutput(e.target.value)} className="min-h-[420px] font-mono text-sm" aria-label="Edit output" />
             ) : output ? (
-              <div className="prose prose-sm max-w-none rounded-lg border border-border bg-muted/40 p-4 dark:prose-invert"><ReactMarkdown>{output}</ReactMarkdown></div>
+              <div className={props.pdf ? "document-preview prose prose-sm max-w-none border border-border bg-card p-6 dark:prose-invert" : "prose prose-sm max-w-none break-words rounded-lg border border-border bg-muted/40 p-4 dark:prose-invert"}><ReactMarkdown>{output}</ReactMarkdown></div>
             ) : (
               <div className="flex min-h-[420px] items-center justify-center rounded-lg border border-dashed border-border text-sm text-muted-foreground">
                 {loading ? "Thinking…" : "Your result will appear here."}

@@ -16,8 +16,8 @@ export function AppSidebar() {
             <Sparkles className="size-4" />
           </div>
           <div className="min-w-0 group-data-[collapsible=icon]:hidden">
-            <p className="truncate text-sm font-semibold text-sidebar-accent-foreground">CareerMate AI – Your Personal Job Hunting Assistant</p>
-            <p className="truncate text-xs">Productivity Assistant</p>
+            <p className="text-base font-semibold text-sidebar-accent-foreground">CareerMate AI</p>
+            <p className="text-xs text-muted-foreground">Your career companion</p>
           </div>
         </div>
       </SidebarHeader>
@@ -28,10 +28,10 @@ export function AppSidebar() {
             <SidebarMenu>
               {NAV.map((item) => (
                 <SidebarMenuItem key={item.url}>
-                  <SidebarMenuButton asChild isActive={path === item.url} tooltip={item.title}>
+                  <SidebarMenuButton className="h-auto min-h-11 py-2 [&>a]:min-w-0" asChild isActive={path === item.url} tooltip={item.title}>
                     <Link to={item.url}>
                       <item.icon />
-                      <span>{item.title}</span>
+                      <span className="whitespace-normal leading-snug">{item.title}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

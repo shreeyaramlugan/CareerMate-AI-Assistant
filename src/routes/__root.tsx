@@ -14,6 +14,8 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
+import { CareerProvider, useCareer } from "@/components/career-provider";
+import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
@@ -55,7 +57,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           Something went wrong on our end. You can try refreshing or head back home.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
+          <Button
             onClick={() => {
               router.invalidate();
               reset();
@@ -63,7 +65,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             Try again
-          </button>
+          </Button>
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
@@ -84,11 +86,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "WorkPilot AI — Workplace Productivity Assistant" },
-      { name: "description", content: "AI assistant for professionals: emails, meeting summaries, task plans, research and chat." },
+      { title: "CareerMate AI — Career & Workplace Assistant" },
+      { name: "description", content: "Your career journey, made easier. AI support for job applications, career development and workplace productivity." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "WorkPilot AI — Workplace Productivity Assistant" },
-      { property: "og:description", content: "AI assistant for professionals: emails, meeting summaries, task plans, research and chat." },
+      { property: "og:title", content: "CareerMate AI — Career & Workplace Assistant" },
+      { property: "og:description", content: "Your career journey, made easier. AI support for job applications, career development and workplace productivity." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -99,7 +101,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
   }),
@@ -129,20 +131,20 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <SidebarProvider>
+      <CareerProvider><SidebarProvider>
         <div className="flex min-h-screen w-full">
           <AppSidebar />
           <div className="flex min-w-0 flex-1 flex-col">
             <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b border-border bg-background/80 px-3 backdrop-blur">
               <SidebarTrigger />
-              <span className="text-sm font-medium text-muted-foreground">CareerMate AI </span>
+              <span className="text-sm font-semibold">CareerMate AI</span><span className="ml-auto hidden text-xs text-muted-foreground sm:block">Your career journey, made easier.</span>
             </header>
             <main className="flex-1">
               <Outlet />
             </main>
           </div>
         </div>
-      </SidebarProvider>
+      </SidebarProvider></CareerProvider>
       <Toaster />
     </QueryClientProvider>
   );
