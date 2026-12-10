@@ -135,7 +135,7 @@ function RootComponent() {
           <div className="flex min-w-0 flex-1 flex-col">
             <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b border-border bg-background/80 px-3 backdrop-blur">
               <SidebarTrigger />
-              <span className="text-sm font-medium text-muted-foreground">AI Workplace Productivity Assistant</span>
+              <span className="text-sm font-medium text-muted-foreground">CareerMate AI </span>
             </header>
             <main className="flex-1">
               <Outlet />
