@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- AI calls go through the streaming server route src/routes/api/ai.ts (plain-text stream); structured per-tool system prompts live in src/lib/prompts.server.ts so they stay server-side.
+- Tool pages share src/components/tool-page.tsx (input form + editable Markdown output + disclaimer) for a consistent UX.
+- Sidebar navigation is defined once in src/lib/nav.ts and rendered in __root.tsx around <Outlet />.
