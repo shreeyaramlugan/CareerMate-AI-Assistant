@@ -31,7 +31,7 @@ function Dashboard() {
       <section className="relative overflow-hidden rounded-2xl bg-gradient-primary p-8 text-primary-foreground shadow-elegant md:p-10">
         <p className="text-sm font-medium opacity-80">CareerMate AI </p>
         <h1 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight md:text-4xl">Helps people manage their job search, write applications and prepare for interviews</h1>
-        <p className="mt-3 max-w-xl opacity-90">Draft emails, summarise meetings, plan your week and research topics — with editable AI outputs you stay in control of.</p>
+        <p className="mt-3 max-w-xl opacity-90">Perfect for first-time job seekers and experienced professionals</p>
       </section>
       <div className="grid gap-4 sm:grid-cols-3">
         {STATS.map((s) => (
