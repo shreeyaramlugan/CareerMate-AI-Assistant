@@ -5,11 +5,11 @@
 
 | Project detail | Information |
 |---|---|
-| Student | [Your name] |
-| Programme | CAPACITI – [Cohort / programme name] |
-| Submission date | [Date] |
-| Live application | [Add published URL, or state that the app is available through the Lovable preview] |
-| GitHub repository | [Add repository URL] |
+| Student | Shreeya Ramlugan|
+| Programme | CAPACITI – Week 27|
+| Submission date | 11/12/2026|
+| Live application | https://taskcraft-ai-companion.lovable.app |
+| GitHub repository | https://github.com/shreeyaramlugan/CareerMate-AI-Assistant |
 | Built with | Lovable, React, TypeScript, TanStack Start, Lovable Cloud and Lovable AI Gateway |
 
 ---
@@ -277,7 +277,7 @@ Possible future enhancements include:
 
 - **Live application:** https://taskcraft-ai-companion.lovable.app
 - **GitHub repository:** https://github.com/shreeyaramlugan/CareerMate-AI-Assistant
-- **Demo recording:** [Add GitHub video link or other accessible URL]
+- **Demo recording:** https://github.com/shreeyaramlugan/CareerMate-AI-Assistant/blob/main/walkthrough.mp4
 - **Short project documentation:** https://github.com/shreeyaramlugan/CareerMate-AI-Assistant/blob/main/CAPACITI_PROJECT_SUMMARY.md
 - **Prompt log:** https://github.com/shreeyaramlugan/CareerMate-AI-Assistant/blob/main/PROMPTING.md
 
