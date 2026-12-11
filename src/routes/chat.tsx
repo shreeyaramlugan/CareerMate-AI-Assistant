@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -29,7 +29,8 @@ export const Route = createFileRoute("/chat")({
 const STARTERS = ["Help me prepare for my first interview", "How can I plan a career change?", "Help me write a polite reminder to a client"];
 
 function ChatPage() {
-  const { profile, ready, record } = useCareer();
+  const { profile, ready, record, user } = useCareer();
+  const chatKey = user ? `careermate-chat-${user.id}` : null;
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -37,11 +38,11 @@ function ChatPage() {
   const endRef = useRef<HTMLDivElement>(null);
   useEffect(() => { endRef.current?.scrollIntoView({ block: "end" }); }, [messages]);
   const [restored, setRestored] = useState(false);
-  useEffect(() => { try { const saved = localStorage.getItem("careermate-chat"); if (saved) setMessages(JSON.parse(saved) as Msg[]); } catch { /* ignore bad or unavailable storage */ } setRestored(true); }, []);
-  useEffect(() => { if (!restored || loading) return; try { localStorage.setItem("careermate-chat", JSON.stringify(messages.filter((m) => m.content))); } catch { /* storage unavailable */ } }, [messages, loading, restored]);
+  useEffect(() => { setRestored(false); setMessages([]); if (!chatKey) return; try { const saved = localStorage.getItem(chatKey); if (saved) setMessages(JSON.parse(saved) as Msg[]); } catch { /* ignore bad or unavailable storage */ } setRestored(true); }, [chatKey]);
+  useEffect(() => { if (!chatKey || !restored || loading) return; try { localStorage.setItem(chatKey, JSON.stringify(messages.filter((m) => m.content))); } catch { /* storage unavailable */ } }, [messages, loading, restored, chatKey]);
 
   async function send(text: string, history: Msg[] = messages) {
-    const t = text.trim(); if (!t || loading || !ready) return;
+    const t = text.trim(); if (!t || loading || !ready || !user) return;
     const next: Msg[] = [...history, { role: "user", content: t }];
     setMessages([...next, { role: "assistant", content: "" }]); setInput(""); setLoading(true);
     try {
@@ -91,10 +92,11 @@ function ChatPage() {
           </div>
         )}
       </Card>
+      {ready && !user && <p className="text-sm text-muted-foreground"><Link to="/settings" className="underline underline-offset-4">Sign in on the Settings page to use the AI tools</Link></p>}
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void send(input); }}>
         <Textarea value={input} onChange={(e) => setInput(e.target.value)} rows={2} placeholder="Message your assistant…" aria-label="Message" className="resize-none"
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(input); } }} />
-        <Button type="submit" size="icon" className="h-auto w-12 bg-gradient-primary" disabled={loading || !ready || !input.trim()} aria-label="Send">{loading ? <Loader2 className="animate-spin" /> : <Send />}</Button>
+        <Button type="submit" size="icon" className="h-auto w-12 bg-gradient-primary" disabled={loading || !ready || !user || !input.trim()} aria-label="Send">{loading ? <Loader2 className="animate-spin" /> : <Send />}</Button>
       </form>
       <Disclaimer />
     </div>

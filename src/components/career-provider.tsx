@@ -3,6 +3,9 @@ import type { User } from "@supabase/supabase-js";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { EMPTY_PROFILE, type CareerProfile, normalizeStage } from "@/lib/career";
+export function clearSavedDrafts() {
+  try { Object.keys(localStorage).filter((k) => k.startsWith("careermate-")).forEach((k) => localStorage.removeItem(k)); } catch { /* storage unavailable */ }
+}
 const CareerContext = createContext<{ profile: CareerProfile; user: User | null; ready: boolean; save: (p: CareerProfile) => Promise<void>; activity: string[]; record: (label: string) => void }>({ profile: EMPTY_PROFILE, user: null, ready: false, save: async () => {}, activity: [], record: () => {} });
 export function CareerProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState(EMPTY_PROFILE);
@@ -24,6 +27,7 @@ export function CareerProvider({ children }: { children: ReactNode }) {
     }
     void supabase.auth.getSession().then(({ data }) => load(data.session?.user ?? null));
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") clearSavedDrafts();
       if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") void load(session?.user ?? null);
     });
     return () => { active = false; data.subscription.unsubscribe(); };

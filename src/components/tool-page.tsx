@@ -3,6 +3,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Copy, Download, Eye, Loader2, Pencil, Sparkles, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
+import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
@@ -27,14 +28,14 @@ export function ToolPage(props: {
   tool: Tool; icon: ReactNode; title: string; desc: string;
   form: ReactNode; buildPrompt: () => string | null; cta: string; pdf?: boolean;
 }) {
-  const { profile, ready, record } = useCareer();
+  const { profile, ready, record, user } = useCareer();
   const [output, setOutput] = useState("");
   const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState(false);
-  const storageKey = `careermate-output-${props.tool}`;
+  const storageKey = user ? `careermate-output-${props.tool}-${user.id}` : null;
   const [restored, setRestored] = useState(false);
-  useEffect(() => { try { const saved = localStorage.getItem(storageKey); if (saved) setOutput(saved); } catch { /* storage unavailable */ } setRestored(true); }, [storageKey]);
-  useEffect(() => { if (!restored || loading) return; try { if (output) localStorage.setItem(storageKey, output); else localStorage.removeItem(storageKey); } catch { /* storage unavailable */ } }, [output, loading, restored, storageKey]);
+  useEffect(() => { setRestored(false); setOutput(""); if (!storageKey) return; try { const saved = localStorage.getItem(storageKey); if (saved) setOutput(saved); } catch { /* storage unavailable */ } setRestored(true); }, [storageKey]);
+  useEffect(() => { if (!storageKey || !restored || loading) return; try { if (output) localStorage.setItem(storageKey, output); else localStorage.removeItem(storageKey); } catch { /* storage unavailable */ } }, [output, loading, restored, storageKey]);
 
   async function run() {
     const prompt = props.buildPrompt();
@@ -64,7 +65,8 @@ export function ToolPage(props: {
           <CardHeader><CardTitle className="text-base">Input</CardTitle><CardDescription>Tell the assistant what you need.</CardDescription></CardHeader>
           <CardContent className="space-y-4">
             {props.form}
-            <Button onClick={run} disabled={loading || !ready} className="w-full shadow-elegant">
+            {ready && !user && <p className="text-sm text-muted-foreground"><Link to="/settings" className="underline underline-offset-4">Sign in on the Settings page to use the AI tools</Link></p>}
+            <Button onClick={run} disabled={loading || !ready || !user} className="w-full shadow-elegant">
               {loading ? <Loader2 className="animate-spin" /> : <Sparkles />} {loading ? "Generating…" : props.cta}
             </Button>
           </CardContent>
@@ -76,7 +78,7 @@ export function ToolPage(props: {
               <Button size="icon" variant="ghost" disabled={!output || loading} onClick={() => setEditing(!editing)} aria-label={editing ? "Preview" : "Edit"} title={editing ? "Preview" : "Edit"}>{editing ? <Eye /> : <Pencil />}</Button>
               <Button size="icon" variant="ghost" disabled={!output} onClick={() => { void navigator.clipboard.writeText(output).then(() => toast.success("Copied")).catch(() => toast.error("Copy failed")); }} aria-label="Copy" title="Copy"><Copy /></Button>
               <Button size="icon" variant="ghost" disabled={!output || loading} onClick={() => void download().catch(() => toast.error("Download failed"))} aria-label={props.pdf ? "Download PDF" : "Download"} title={props.pdf ? "Download PDF" : "Download"}><Download /></Button>
-              <Button size="icon" variant="ghost" disabled={!output || loading} onClick={run} aria-label="Regenerate" title="Regenerate"><RotateCcw /></Button>
+              <Button size="icon" variant="ghost" disabled={!output || loading || !user} onClick={run} aria-label="Regenerate" title="Regenerate"><RotateCcw /></Button>
             </div>
           </CardHeader>
           <CardContent className="flex-1">

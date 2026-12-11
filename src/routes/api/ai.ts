@@ -3,6 +3,19 @@ import { streamResponse, GatewayError, PaymentRequiredError, RateLimitError } fr
 import { AI_REQUEST } from "@/lib/ai-schema";
 import { careerContext, EMPTY_PROFILE } from "@/lib/career";
 import { TOOL_PROMPTS } from "@/lib/prompts.server";
+import { createClient } from "@supabase/supabase-js";
+
+const SIGN_IN = "Please sign in to use the AI tools.";
+async function verified(request: Request) {
+  const header = request.headers.get("authorization");
+  if (!header?.startsWith("Bearer ")) return false;
+  const token = header.slice(7);
+  const url = process.env["SUPABASE_URL"], key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+  if (!token || token.split(".").length !== 3 || !url || !key) return false;
+  const supabase = createClient(url, key, { auth: { storage: undefined, persistSession: false, autoRefreshToken: false } });
+  const { data, error } = await supabase.auth.getClaims(token);
+  return !error && !!data?.claims?.sub;
+}
 
 
 function friendly(err: unknown) {
@@ -16,6 +29,7 @@ export const Route = createFileRoute("/api/ai")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        if (!(await verified(request))) return new Response(SIGN_IN, { status: 401 });
         const parsed = AI_REQUEST.safeParse(await request.json().catch(() => null));
         if (!parsed.success) return new Response("Invalid request", { status: 400 });
         const { tool, messages, profile } = parsed.data;
