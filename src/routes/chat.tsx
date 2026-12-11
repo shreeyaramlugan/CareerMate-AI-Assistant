@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { MessageSquare, Send, Loader2, Trash2, Pencil, Check, Copy, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,9 @@ function ChatPage() {
   const [editIdx, setEditIdx] = useState<number | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   useEffect(() => { endRef.current?.scrollIntoView({ block: "end" }); }, [messages]);
+  const [restored, setRestored] = useState(false);
+  useEffect(() => { try { const saved = localStorage.getItem("careermate-chat"); if (saved) setMessages(JSON.parse(saved) as Msg[]); } catch { /* ignore bad or unavailable storage */ } setRestored(true); }, []);
+  useEffect(() => { if (!restored || loading) return; try { localStorage.setItem("careermate-chat", JSON.stringify(messages.filter((m) => m.content))); } catch { /* storage unavailable */ } }, [messages, loading, restored]);
 
   async function send(text: string, history: Msg[] = messages) {
     const t = text.trim(); if (!t || loading || !ready) return;
@@ -44,7 +48,7 @@ function ChatPage() {
       await streamAI("chat", next, (full) => setMessages([...next, { role: "assistant", content: full }]), profile);
       record("AI Workplace & Career Chatbot");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Something went wrong"); setInput(t);
+      toast.error(e instanceof Error ? e.message : "Something went wrong"); setInput(t); setMessages(next);
     } finally { setLoading(false); }
   }
 
@@ -76,7 +80,7 @@ function ChatPage() {
                     </div>
                   ) : (
                     <>
-                      <div className="prose prose-sm max-w-none dark:prose-invert">{m.content ? <ReactMarkdown>{m.content}</ReactMarkdown> : <Loader2 className="size-4 animate-spin" />}</div>
+                      <div className="prose prose-sm max-w-none dark:prose-invert">{m.content ? <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown> : <Loader2 className="size-4 animate-spin" />}</div>
                       {m.content && !loading && <div className="mt-2 flex gap-1"><Button variant="ghost" size="icon" title="Edit reply" aria-label="Edit reply" onClick={() => setEditIdx(i)}><Pencil /></Button><Button variant="ghost" size="icon" title="Copy reply" aria-label="Copy reply" onClick={() => void navigator.clipboard.writeText(m.content).then(() => toast.success("Copied")).catch(() => toast.error("Copy failed"))}><Copy /></Button>{i === messages.length - 1 && <Button variant="ghost" size="icon" title="Regenerate reply" aria-label="Regenerate reply" onClick={() => { const previous = messages[i - 1]; if (previous?.role === "user") void send(previous.content, messages.slice(0, i - 1)); }}><RotateCcw /></Button>}</div>}
                     </>
                   )}

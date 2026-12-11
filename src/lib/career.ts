@@ -1,4 +1,6 @@
-export const CAREER_STAGES = ["First-time job seeker", "Experienced professional"] as const;
+export const CAREER_STAGES = ["Graduate / first-time job seeker", "Experienced professional / career changer"] as const;
+export const LEGACY_STAGES: Record<string, (typeof CAREER_STAGES)[number]> = { "First-time job seeker": CAREER_STAGES[0], "Experienced professional": CAREER_STAGES[1] };
+export function normalizeStage(stage: string): string { return LEGACY_STAGES[stage] ?? stage; }
 export type CareerProfile = { name: string; stage: string; experience: string; target_role: string };
 export const EMPTY_PROFILE: CareerProfile = { name: "", stage: CAREER_STAGES[0], experience: "", target_role: "" };
 export function careerContext(profile: CareerProfile) {

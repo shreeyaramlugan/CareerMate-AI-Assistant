@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { Copy, Download, Eye, Loader2, Pencil, Sparkles, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,10 @@ export function ToolPage(props: {
   const [output, setOutput] = useState("");
   const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState(false);
+  const storageKey = `careermate-output-${props.tool}`;
+  const [restored, setRestored] = useState(false);
+  useEffect(() => { try { const saved = localStorage.getItem(storageKey); if (saved) setOutput(saved); } catch { /* storage unavailable */ } setRestored(true); }, [storageKey]);
+  useEffect(() => { if (!restored || loading) return; try { if (output) localStorage.setItem(storageKey, output); else localStorage.removeItem(storageKey); } catch { /* storage unavailable */ } }, [output, loading, restored, storageKey]);
 
   async function run() {
     const prompt = props.buildPrompt();
@@ -45,7 +50,7 @@ export function ToolPage(props: {
   }
 
   async function download() {
-    if (props.pdf) { await downloadPDF(output.split("## Skills to develop")[0] ?? output, `${props.tool}-careermate.pdf`); toast.success("PDF downloaded"); return; }
+    if (props.pdf) { await downloadPDF(output.split(/^##\s*(?:ATS tips|Skills to develop)/m)[0] ?? output, `${props.tool}-careermate.pdf`); toast.success("PDF downloaded"); return; }
     const url = URL.createObjectURL(new Blob([output], { type: "text/markdown" }));
     const a = document.createElement("a"); a.href = url; a.download = `${props.tool}-output.md`; a.click();
     URL.revokeObjectURL(url);
@@ -78,7 +83,7 @@ export function ToolPage(props: {
             {editing ? (
               <Textarea value={output} onChange={(e) => setOutput(e.target.value)} className="min-h-[420px] font-mono text-sm" aria-label="Edit output" />
             ) : output ? (
-              <div className={props.pdf ? "document-preview prose prose-sm max-w-none border border-border bg-card p-6 dark:prose-invert" : "prose prose-sm max-w-none break-words rounded-lg border border-border bg-muted/40 p-4 dark:prose-invert"}><ReactMarkdown>{output}</ReactMarkdown></div>
+              <div className={props.pdf ? "document-preview prose prose-sm max-w-none border border-border bg-card p-6 dark:prose-invert" : "prose prose-sm max-w-none break-words rounded-lg border border-border bg-muted/40 p-4 dark:prose-invert"}><ReactMarkdown remarkPlugins={[remarkGfm]}>{output}</ReactMarkdown></div>
             ) : (
               <div className="flex min-h-[420px] items-center justify-center rounded-lg border border-dashed border-border text-sm text-muted-foreground">
                 {loading ? "Thinking…" : "Your result will appear here."}

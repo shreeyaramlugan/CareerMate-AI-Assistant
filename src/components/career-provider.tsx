@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { User } from "@supabase/supabase-js";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { EMPTY_PROFILE, type CareerProfile } from "@/lib/career";
+import { EMPTY_PROFILE, type CareerProfile, normalizeStage } from "@/lib/career";
 const CareerContext = createContext<{ profile: CareerProfile; user: User | null; ready: boolean; save: (p: CareerProfile) => Promise<void>; activity: string[]; record: (label: string) => void }>({ profile: EMPTY_PROFILE, user: null, ready: false, save: async () => {}, activity: [], record: () => {} });
 export function CareerProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState(EMPTY_PROFILE);
@@ -18,7 +18,7 @@ export function CareerProvider({ children }: { children: ReactNode }) {
         const { data, error } = await supabase.from("career_profiles").select("name,stage,experience,target_role").eq("user_id", next.id).maybeSingle();
         if (!active) return;
         if (error) toast.error("Your career profile could not be loaded.");
-        if (data) setProfile(data);
+        if (data) setProfile({ ...data, stage: normalizeStage(data.stage) });
       }
       if (active) setReady(true);
     }

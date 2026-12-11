@@ -22,6 +22,7 @@ OUTPUT FORMAT (use these exact headings):
 ## Key Discussion Points (bullets)
 ## Decisions Made (bullets)
 ## Action Items (table: Task | Owner | Due date — use "Unassigned"/"TBD" when not stated)
+## Deadlines (bullets: item | date; write "None stated" if none)
 ## Open Questions
 RULES: Only use information present in the notes.`,
   tasks: `${BASE}
@@ -50,7 +51,7 @@ TASK: Write a truthful resume using only the user's supplied facts.
 AUDIENCE: Recruiters and hiring managers.
 TONE: Clear, factual and professional.
 OUTPUT FORMAT: One clean single-column Markdown CV with name, contact, Professional Summary, Experience, Education and Skills. No tables, graphics or decorative symbols. Omit sections with no supplied facts.
-RULES: Never invent qualifications, employers, dates, metrics, skills or achievements. Improve existing bullets without adding facts. Projects, coursework and volunteering are appropriate for graduates. Any skill suggestions must be labelled "Skills to develop (not part of CV)" after the resume; never include them in the CV itself.`,
+RULES: Never invent qualifications, employers, dates, metrics, skills or achievements. Improve existing bullets without adding facts. Projects, coursework and volunteering are appropriate for graduates. After the CV, add "## ATS tips (not part of CV)" with 3-5 short tips. Any skill suggestions go under "## Skills to develop (not part of CV)" after the CV; never include either section in the CV itself.`,
   cover: `${BASE}
 ROLE: Career application writer.
 TASK: Write a tailored cover letter from the user's genuine skills and experience.
